@@ -4,8 +4,6 @@
 (function () {
   'use strict';
   const OFM_STYLE = 'https://tiles.openfreemap.org/styles/positron';
-  const ESRI_HS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}';
-  const ESRI_IMG = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   const PAPER = '#EDEBE6', WATER = '#C9D7E1', WATER_LINE = '#8FA9BC', INK = '#26292B';
 
@@ -16,7 +14,7 @@
       '&CRS=EPSG:3857&WIDTH=' + ts + '&HEIGHT=' + ts + '&BBOX={bbox-epsg-3857}';
   }
   function sourceFor(L) {
-    const s = { type: 'raster', bounds: L.bounds, attribution: L.by + ' (' + L.lic + ')' };
+    const s = { type: 'raster', bounds: L.bounds, attribution: L.id === 'nl' ? 'AHN via PDOK · credit AHN for AHN6' : L.id === 'jp' ? '<a href="https://maps.gsi.go.jp/development/ichiran.html">国土地理院 · GSI Japan</a>' : L.by + ' (' + L.lic + ')' };
     if (L.kind === 'wms') { s.tiles = [wmsUrl(L)]; s.tileSize = 512; }
     else if (L.kind === 'arcgis') { s.tiles = [L.url]; s.tileSize = 512; }
     else { s.tiles = [L.url]; s.tileSize = L.ts || 256; if (L.maxzoom) s.maxzoom = L.maxzoom; }
@@ -59,23 +57,18 @@
       if (l.type === 'line') continue;
     }
     const bgIdx = keep.findIndex(l => l.type === 'background');
-    const raster = [];
-    style.sources.esrihs = { type: 'raster', tiles: [ESRI_HS], tileSize: 256, maxzoom: 16,
-      attribution: 'World hillshade: Esri, Airbus, USGS, NGA, NASA, CGIAR, NLS, OS, NMA, Geodatastyrelsen, GSA, GSI and the GIS user community' };
-    raster.push({ id: 'world-hs', type: 'raster', source: 'esrihs', metadata: { g: 'world' }, paint: { 'raster-fade-duration': 120 } });
+    const raster = [{ id: 'world-hs', type: 'hillshade', source: 'dem', metadata: { g: 'world' }, paint: { 'hillshade-exaggeration': 0.42, 'hillshade-shadow-color': '#46413B', 'hillshade-highlight-color': '#FFFFFF' } }];
     for (const L of layers) {
       style.sources['l-' + L.id] = sourceFor(L);
       const p = { 'raster-fade-duration': 150 };
       if (L.grey) p['raster-saturation'] = -1;
       raster.push({ id: 'lidar-' + L.id, type: 'raster', source: 'l-' + L.id, minzoom: L.minzoom, metadata: { g: 'lidar', lid: L.id }, paint: p });
     }
-    style.sources.esriimg = { type: 'raster', tiles: [ESRI_IMG], tileSize: 256, maxzoom: 19, attribution: 'Aerial photos: Esri, Maxar, Earthstar Geographics and the GIS user community' };
-    raster.push({ id: 'aerial', type: 'raster', source: 'esriimg', metadata: { g: 'aerial' }, layout: { visibility: 'none' }, paint: { 'raster-opacity': 0.5 } });
     keep.splice(bgIdx + 1, 0, ...raster);
 
     style.sources.coverage = { type: 'geojson', data: coverage };
     style.sources.finds = { type: 'geojson', data: { type: 'FeatureCollection', features: finds.map((f, i) => ({ type: 'Feature', id: i, properties: { i, name: f.name, n: i + 1 }, geometry: { type: 'Point', coordinates: [f.lon, f.lat] } })) } };
-    style.sources.dem = { type: 'raster-dem', tiles: [DEM], tileSize: 256, maxzoom: 15, encoding: 'terrarium', attribution: 'Terrain: AWS Terrain Tiles (Mapzen)' };
+    style.sources.dem = { type: 'raster-dem', tiles: [DEM], tileSize: 256, maxzoom: 15, encoding: 'terrarium', attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terrain credits · Mapzen via AWS</a>' };
     keep.push(
       { id: 'cov-fill', type: 'fill', source: 'coverage', metadata: { g: 'coverage' }, paint: { 'fill-color': '#C2410C', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2, 0.10, 8, 0.03, 9, 0] } },
       { id: 'cov-line', type: 'line', source: 'coverage', metadata: { g: 'coverage' }, paint: { 'line-color': '#C2410C', 'line-width': ['interpolate', ['linear'], ['zoom'], 2, 0.8, 9, 1.6], 'line-dasharray': [3, 2], 'line-opacity': 0.85 } },
@@ -89,7 +82,8 @@
       container, style, hash: false, attributionControl: { compact: true }, maxPitch: 75,
       center: [-1.83, 51.18], zoom: 3, cooperativeGestures: false, fadeDuration: 150,
     }, opts.mapOptions || {}));
-    await new Promise(r => map.on('load', r));
+    // Set up controls once the style is ready, even when remote tiles are slow.
+    await new Promise(r => { if (map.isStyleLoaded()) r(); else map.once('style.load', r); });
     map.__lidar = { layers, coverage, finds };
     return map;
   }

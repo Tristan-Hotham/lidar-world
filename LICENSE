@@ -14,14 +14,8 @@ OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO 
 LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-Text, gallery notes, figures and derived data (data/, release/, reddit/, header.png, README.md and the text of index.html):
-Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/.
-Attribution: Tristan Hotham (2026).
+CC BY 4.0 covers Tristan Hotham’s original contributions where he holds the rights. Source material keeps its own terms. Original code is under MIT.
+The map uses third-party services. National and global imagery, including screenshots, remain subject to provider terms. The download omits the Maiden Castle aerial comparison and the Škocjan screenshot. Its gallery retains all 23 locations.
+See LICENCES.md and IMAGE-CREDITS.csv for third-party rights, sources and required credits.
 
-Third-party material. The repository holds no lidar data; the map loads shaded relief live from each publisher.
-The images in img/, header.png, release/ and reddit/ contain shaded relief from these publishers, under their licences:
-Environment Agency (Open Government Licence v3); IGN France (Licence Ouverte 2.0); Digitaal Vlaanderen (free reuse licence);
-AHN via PDOK (CC0); swisstopo (free use with credit); Kartverket (CC BY 4.0); USGS 3DEP (public domain); GSI Japan (GSI terms,
-with credit); IGN Spain (CC BY 4.0); basemap.at (CC BY 4.0); CUZK (CC BY 4.0); Bayerische Vermessungsverwaltung (CC BY 4.0);
-Geobasis NRW (dl-de/zero-2-0); GURS Slovenia (CC BY 4.0); Luxembourg ACT (CC0); and Esri World Hillshade.
-Coverage outlines: Natural Earth (public domain).
+Third-party source terms apply independently. Read LICENCES.md before redistributing.

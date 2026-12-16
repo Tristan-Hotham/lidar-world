@@ -1,3 +1,5 @@
+if __name__ == "__main__":
+    raise SystemExit("Historical build. Use the curated provider images and current edition documented in LICENCES.md.")
 """Fill the page template with the coverage table, the gallery and the source list."""
 import json, html, os
 os.chdir(os.path.join(os.path.dirname(__file__), '..'))
